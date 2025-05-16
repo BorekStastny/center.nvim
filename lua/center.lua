@@ -41,16 +41,17 @@ M.split = function()
   vim.bo[buf].bufhidden = "hide"
   vim.bo[buf].swapfile = false
   vim.bo[buf].modifiable = false
+  vim.bo[buf].buflisted = false
   vim.bo[buf].filetype = "left_offset_scratch"
 
-  vim.wo[win].number = false
-  vim.wo[win].relativenumber = false
-  vim.wo[win].cursorline = false
-  vim.wo[win].signcolumn = "no"
-  vim.wo[win].foldcolumn = "0"
-  vim.wo[win].wrap = false
-  vim.wo[win].list = false
-  vim.wo[win].colorcolumn = ""
+  -- vim.wo[win].number = false
+  -- vim.wo[win].relativenumber = false
+  -- vim.wo[win].cursorline = false
+  -- vim.wo[win].signcolumn = "no"
+  -- vim.wo[win].foldcolumn = "0"
+  -- vim.wo[win].wrap = false
+  -- vim.wo[win].list = false
+  -- vim.wo[win].colorcolumn = ""
 
   local ui = vim.api.nvim_list_uis()[1]
   vim.api.nvim_win_set_width(win, math.floor(ui.width * M.config.width))
