@@ -73,6 +73,15 @@ end
 
 vim.api.nvim_create_autocmd("WinEnter", {
   callback = function()
+    local win = vim.api.nvim_get_current_win()
+    if vim.api.nvim_win_get_config(win).relative ~= "" then
+      return
+    end
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].filetype == "snacks_dashboard" then
+      return
+    end
+
     if M.vertical_split_count() == 1 then
       vim.schedule(function()
         M.split()
@@ -90,7 +99,7 @@ vim.api.nvim_create_autocmd("WinEnter", {
   end,
 })
 
-vim.api.nvim_create_autocmd("WinEnter", {
+vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
   callback = function()
     if M.vertical_split_count() > 2 then
       M.close_scratch_windows()
