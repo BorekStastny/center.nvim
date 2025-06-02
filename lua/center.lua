@@ -32,7 +32,7 @@ M.vertical_split_count = function()
   return walk(layout)
 end
 
-M.split = function()
+M.create_offset_window = function()
   vim.cmd("leftabove vsplit")
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_create_buf(false, true) -- [listed=false], [scratch=true]
@@ -62,7 +62,7 @@ local function is_offset_buffer(buf)
   return (bo.buftype == "nofile") and (bo.filetype == "left_offset_scratch")
 end
 
-M.close_scratch_windows = function()
+M.close_offset_windows = function()
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local buf = vim.api.nvim_win_get_buf(win)
     if is_offset_buffer(buf) then
@@ -71,25 +71,50 @@ M.close_scratch_windows = function()
   end
 end
 
-vim.api.nvim_create_autocmd("WinEnter", {
+-- Create offset window autocmd
+vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
   callback = function()
+    -- ignore floating windows
     local win = vim.api.nvim_get_current_win()
     if vim.api.nvim_win_get_config(win).relative ~= "" then
       return
     end
+    -- ignore snacks snacks_dashboard
     local buf = vim.api.nvim_win_get_buf(win)
     if vim.bo[buf].filetype == "snacks_dashboard" then
       return
     end
-
+    -- schedule to make it work when closing a window
     if M.vertical_split_count() == 1 then
       vim.schedule(function()
-        M.split()
+        M.create_offset_window()
       end)
     end
   end,
 })
 
+-- Close offset window autocmd (multiple content windows are in use)
+vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
+  callback = function()
+    if M.vertical_split_count() > 2 then
+      M.close_offset_windows()
+    end
+  end,
+})
+
+-- Close offset window autocmd (last content window is being closed)
+vim.api.nvim_create_autocmd({ "QuitPre" }, {
+  callback = function()
+    local win = vim.api.nvim_get_current_win()
+    if vim.api.nvim_win_get_config(win).relative == "" then
+      if M.vertical_split_count() == 2 then
+        M.close_offset_windows()
+      end
+    end
+  end,
+})
+
+-- Make the offset window loose focus autocmd
 vim.api.nvim_create_autocmd("WinEnter", {
   callback = function()
     local buf = vim.api.nvim_get_current_buf()
@@ -99,11 +124,4 @@ vim.api.nvim_create_autocmd("WinEnter", {
   end,
 })
 
-vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
-  callback = function()
-    if M.vertical_split_count() > 2 then
-      M.close_scratch_windows()
-    end
-  end,
-})
 return M
