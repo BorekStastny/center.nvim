@@ -55,11 +55,21 @@ M.create_offset_window = function()
 
   local ui = vim.api.nvim_list_uis()[1]
   vim.api.nvim_win_set_width(win, math.floor(ui.width * M.config.width))
+  vim.cmd("setlocal winfixwidth")
   vim.cmd("wincmd p")
 end
 local function is_offset_buffer(buf)
   local bo = vim.bo[buf]
   return (bo.buftype == "nofile") and (bo.filetype == "left_offset_scratch")
+end
+
+local function is_offset_buffer_active()
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if is_offset_buffer(buf) then
+      return true
+    end
+  end
 end
 
 M.close_offset_windows = function()
@@ -79,16 +89,20 @@ vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
     if vim.api.nvim_win_get_config(win).relative ~= "" then
       return
     end
-    -- ignore snacks snacks_dashboard
-    local buf = vim.api.nvim_win_get_buf(win)
-    if vim.bo[buf].filetype == "snacks_dashboard" then
-      return
-    end
     -- schedule to make it work when closing a window
     if M.vertical_split_count() == 1 then
       vim.schedule(function()
         M.create_offset_window()
       end)
+    end
+  end,
+})
+
+-- Create offset window autocmd
+vim.api.nvim_create_autocmd({ "VimEnter" }, {
+  callback = function()
+    if vim.fn.argv(0) ~= "" then
+      M.create_offset_window()
     end
   end,
 })
