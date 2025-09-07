@@ -44,15 +44,10 @@ M.create_offset_window = function()
   vim.bo[buf].buflisted = false
   vim.bo[buf].filetype = "left_offset_scratch"
 
-  -- vim.wo[win].number = false
-  -- vim.wo[win].relativenumber = false
-  -- vim.wo[win].cursorline = false
-  -- vim.wo[win].signcolumn = "no"
-  -- vim.wo[win].foldcolumn = "0"
-  -- vim.wo[win].wrap = false
-  -- vim.wo[win].list = false
-  -- vim.wo[win].colorcolumn = ""
-
+  vim.opt_local.statusline = " "
+  vim.opt_local.cursorline = false
+  vim.opt_local.number = false
+  vim.opt_local.relativenumber = false
   local ui = vim.api.nvim_list_uis()[1]
   vim.api.nvim_win_set_width(win, math.floor(ui.width * M.config.width))
   vim.cmd("setlocal winfixwidth")
@@ -82,7 +77,7 @@ M.close_offset_windows = function()
 end
 
 -- Create offset window autocmd
-vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
+vim.api.nvim_create_autocmd({ "WinResized" }, {
   callback = function()
     -- ignore floating windows
     local win = vim.api.nvim_get_current_win()
@@ -121,7 +116,7 @@ vim.api.nvim_create_autocmd({ "QuitPre" }, {
   callback = function()
     local win = vim.api.nvim_get_current_win()
     if vim.api.nvim_win_get_config(win).relative == "" then
-      if M.vertical_split_count() == 2 then
+      if M.vertical_split_count() == 2 and vim.api.nvim_win_get_height(win) + 2 >= vim.o.lines then
         M.close_offset_windows()
       end
     end
