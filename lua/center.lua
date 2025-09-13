@@ -96,7 +96,7 @@ vim.api.nvim_create_autocmd({ "WinResized" }, {
 -- Create offset window autocmd
 vim.api.nvim_create_autocmd({ "VimEnter" }, {
   callback = function()
-    if vim.fn.argv(0) ~= "" then
+    if vim.fn.argc() == 1 then
       M.create_offset_window()
     end
   end,
