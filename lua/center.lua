@@ -1,6 +1,7 @@
 local M = {}
 M.config = {
-  width = 0.25,
+  width = 0.3,
+  filetype = "left_offset_scratch",
 }
 M.setup = function(opts)
   M.config = vim.tbl_deep_extend("force", M.config, opts or {})
@@ -42,7 +43,7 @@ M.create_offset_window = function()
   vim.bo[buf].swapfile = false
   vim.bo[buf].modifiable = false
   vim.bo[buf].buflisted = false
-  vim.bo[buf].filetype = "left_offset_scratch"
+  vim.bo[buf].filetype = M.config.filetype
 
   vim.opt_local.statusline = " "
   vim.opt_local.cursorline = false
@@ -55,7 +56,7 @@ M.create_offset_window = function()
 end
 local function is_offset_buffer(buf)
   local bo = vim.bo[buf]
-  return (bo.buftype == "nofile") and (bo.filetype == "left_offset_scratch")
+  return (bo.buftype == "nofile") and (bo.filetype == M.config.filetype)
 end
 
 local function is_offset_buffer_active()
