@@ -1,6 +1,7 @@
 local M = {}
 M.config = {
   width = 0.3,
+  min_vim_width = 130,
   filetype = "left_offset_scratch",
 }
 M.setup = function(opts)
@@ -68,6 +69,10 @@ local function is_offset_buffer_active()
   end
 end
 
+local function is_minimal_vim_width()
+  return vim.o.columns >= M.config.min_vim_width
+end
+
 M.close_offset_windows = function()
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local buf = vim.api.nvim_win_get_buf(win)
@@ -86,7 +91,7 @@ vim.api.nvim_create_autocmd({ "WinResized" }, {
       return
     end
     -- schedule to make it work when closing a window
-    if M.vertical_split_count() == 1 then
+    if M.vertical_split_count() == 1 and is_minimal_vim_width() then
       vim.schedule(function()
         M.create_offset_window()
       end)
@@ -97,7 +102,7 @@ vim.api.nvim_create_autocmd({ "WinResized" }, {
 -- Create offset window autocmd
 vim.api.nvim_create_autocmd({ "VimEnter" }, {
   callback = function()
-    if vim.fn.argc() == 1 then
+    if vim.fn.argc() == 1 and is_minimal_vim_width() then
       M.create_offset_window()
     end
   end,
@@ -106,7 +111,12 @@ vim.api.nvim_create_autocmd({ "VimEnter" }, {
 -- Close offset window autocmd (multiple content windows are in use)
 vim.api.nvim_create_autocmd({ "WinEnter", "WinResized" }, {
   callback = function()
-    if M.vertical_split_count() > 2 then
+    local win = vim.api.nvim_get_current_win()
+    if vim.api.nvim_win_get_config(win).relative ~= "" then
+      return
+    end
+
+    if M.vertical_split_count() > 2 or not is_minimal_vim_width() then
       M.close_offset_windows()
     end
   end,
